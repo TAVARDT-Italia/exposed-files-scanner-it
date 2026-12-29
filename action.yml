@@ -1,0 +1,48 @@
+name: "TAVARDT: Auditor File Esposti, GDPR Art. 33 & Garante"
+description: "Rileva file .env, .git e dump SQL esposti per prevenire data breach sotto GDPR e Garante."
+author: "TAVARDT"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  target:
+    description: "URL base di produzione o staging da ispezionare"
+    required: true
+  strict:
+    description: "Interrompi il workflow se viene rilevato un file sensibile esposto"
+    required: false
+    default: "true"
+  format:
+    description: "Formato di output: scorecard, markdown o json"
+    required: false
+    default: "markdown"
+outputs:
+  report:
+    description: "Report generato dall'audit"
+    value: ${{ steps.audit.outputs.report }}
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Run TAVARDT Exposed Files Audit
+      id: audit
+      shell: bash
+      run: |
+        FLAGS=""
+        if [ "${{ inputs.format }}" = "json" ]; then
+          FLAGS="$FLAGS --json"
+        elif [ "${{ inputs.format }}" = "markdown" ]; then
+          FLAGS="$FLAGS --markdown"
+        fi
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          FLAGS="$FLAGS --strict"
+        fi
+        OUTPUT=$(python "${{ github.action_path }}/scanner.py" "${{ inputs.target }}" $FLAGS)
+        echo "$OUTPUT"
+        EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+        echo "report<<$EOF" >> "$GITHUB_OUTPUT"
+        echo "$OUTPUT" >> "$GITHUB_OUTPUT"
+        echo "$EOF" >> "$GITHUB_OUTPUT"
