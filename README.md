@@ -103,4 +103,4 @@ No, esegue solo 12 richieste HTTP GET di sola lettura su percorsi noti.
 
 Distribuito con Licenza MIT. Vedi [LICENSE](LICENSE).
 
-© 2026 TAVARDT.
+© 2027 TAVARDT.
